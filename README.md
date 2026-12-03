@@ -321,6 +321,18 @@ The goal is to make enterprise AI systems more secure, controlled, observable, a
 
 ---
 
+## AI Governance – Project Tools vs Real-World Production Tools
+
+| Governance Layer | Project Tool (We Used) | Real Production Tools |
+|---|---|---|
+| **1. Identity Governance** | **Keycloak** (Human Login / SSO)<br>**SPIFFE/SPIRE** (Cryptographic Identity for AI Agent Workloads) | **Okta, Auth0, Microsoft Entra ID**<br>**SPIFFE/SPIRE** |
+| **2. Policy Governance** | **OPA (Open Policy Agent)** | **OPA (Open Policy Agent)** |
+| **3. Data Governance** | **OpenMetadata** | **Collibra, Alation, Microsoft Purview, Informatica**<br>**AWS Glue Data Catalog, Google Cloud Dataplex** |
+| **4. Model Governance** | **MLflow** | **MLflow**<br>**AWS SageMaker Model Registry, Google Vertex AI Model Registry, Azure ML Model Registry** |
+| **5. Operations Governance** | **Langfuse** | **Datadog LLM Observability, Arize AI / Arize Phoenix, Splunk** |
+
+**Note:** SPIFFE/SPIRE, OPA and MLflow are also used in production environments. Other listed tools are enterprise alternatives with comparable or overlapping capabilities.
+
 ## Project Scope
 
 This project demonstrates an approach to applying governance controls to a multi-agent enterprise AI application.
