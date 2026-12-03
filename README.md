@@ -1,5 +1,5 @@
 
-# Enterprise AI Governance System
+# AI Governance System
 
 An enterprise-focused, multi-agent AI application built with **LangGraph** and PostgreSQL, designed to demonstrate how governance controls can be applied across human users, AI agents, data, models, policies, runtime execution, operations, and compliance.
 
