@@ -41,6 +41,112 @@ The agents interact with a PostgreSQL database under configured governance contr
 
 ---
 
+## High-Level Architecture
+
+The system consists of three specialized AI agents coordinated using LangGraph, supported by seven governance layers to ensure secure, controlled, and accountable AI operations.
+
+### Architecture Diagram
+
+```mermaid
+flowchart TB
+    U["Human User"]
+    K["Keycloak<br/>Human Authentication"]
+    O["OPA<br/>Policy Authorization"]
+
+    U --> K
+    K --> O
+    O --> LG
+
+    subgraph AG["Multi-Agent System"]
+        LG["LangGraph<br/>Agent Orchestration"]
+        OA["Order Agent"]
+        BA["Billing Agent"]
+        AA["Admin Agent"]
+
+        LG --> OA
+        LG --> BA
+        LG --> AA
+    end
+
+    subgraph ID["Identity Governance"]
+        SP["SPIFFE / SPIRE<br/>Workload Identity"]
+    end
+
+    subgraph DG["Data Governance"]
+        OM["OpenMetadata<br/>Catalog, Ownership, Lineage"]
+        PII["PII Detection & Masking"]
+    end
+
+    subgraph MG["Model Governance"]
+        ML["MLflow<br/>Model Registry & Versioning"]
+    end
+
+    subgraph RG["Agent Runtime Governance"]
+        GR["Guardrails AI<br/>Input / Output Validation"]
+    end
+
+    subgraph DB["Data Layer"]
+        PG[("PostgreSQL<br/>Application Data")]
+    end
+
+    subgraph OG["Operations Governance"]
+        LF["Langfuse<br/>Tracing & Monitoring"]
+    end
+
+    subgraph CG["Compliance Governance"]
+        ST["Streamlit<br/>Governance Dashboard"]
+        AU["Audit Logs"]
+    end
+
+    SP -. "Agent Identity" .-> OA
+    SP -. "Agent Identity" .-> BA
+    SP -. "Agent Identity" .-> AA
+
+    GR -. "Runtime Validation" .-> LG
+    OM -. "Data Metadata" .-> PG
+    PII -. "Data Protection" .-> PG
+    OA --> PG
+    BA --> PG
+    AA --> PG
+
+    ML -. "Managed Model Lifecycle" .-> LG
+    LG -. "Execution Traces" .-> LF
+    LF --> ST
+    PG --> AU
+    AU --> ST
+```
+
+### Architecture Components
+
+| Component | Responsibility |
+|---|---|
+| Keycloak | Human authentication |
+| SPIFFE/SPIRE | AI-agent workload identity |
+| OPA | Authorization and policy enforcement |
+| LangGraph | Multi-agent orchestration |
+| OpenMetadata | Data cataloguing and lineage |
+| PII Detection | Sensitive data identification and masking |
+| MLflow | Model registration and versioning |
+| Guardrails AI | Input and output validation |
+| PostgreSQL | Application data storage |
+| Langfuse | AI execution monitoring and tracing |
+| Audit Logs | Activity and governance records |
+| Streamlit | Governance dashboard and reporting |
+
+### Architecture Workflow
+
+1. Human users authenticate through Keycloak.
+2. OPA evaluates access permissions.
+3. LangGraph routes requests to the appropriate AI agent.
+4. SPIFFE/SPIRE provides workload identities for secure agent communication.
+5. Guardrails AI validates configured inputs and outputs.
+6. OpenMetadata supports data discovery and governance, while PII controls protect sensitive information.
+7. MLflow manages AI model versions and lifecycle.
+8. PostgreSQL stores application data.
+9. Langfuse monitors agent execution and performance.
+10. Audit logs and Streamlit support governance monitoring and reporting.
+```
+
 ## Key Features
 
 - **Multi-Agent Orchestration:** LangGraph coordinates Order, Billing, and Admin agents.
@@ -113,6 +219,7 @@ The system combines multiple governance components around a LangGraph-based mult
 The project implements seven governance layers to establish control over enterprise AI operations.
 
 ### 1. Identity Governance — Keycloak and SPIFFE/SPIRE
+<img width="1200" height="800" alt="image" src="https://github.com/user-attachments/assets/ee590433-a581-4fe3-b9e6-04386014b9e1" />
 
 **Purpose:** Determine who or what is accessing the system.
 
@@ -123,6 +230,7 @@ The project implements seven governance layers to establish control over enterpr
 **Example:** Verify the identity of an Order Agent before it requests access to a protected service.
 
 ### 2. Policy Governance — Open Policy Agent (OPA)
+<img width="3042" height="1926" alt="image" src="https://github.com/user-attachments/assets/45cfc29e-35bb-4591-be4f-f7c3be5a7ef5" />
 
 **Purpose:** Define and enforce authorization rules across the AI system.
 
@@ -133,6 +241,7 @@ The project implements seven governance layers to establish control over enterpr
 **Example:** Deny an Order Agent's request to access billing records if it does not have the required permission.
 
 ### 3. Data Governance — OpenMetadata
+<img width="996" height="636" alt="image" src="https://github.com/user-attachments/assets/5a180986-141f-4945-a3f7-621110f85b03" />
 
 **Purpose:** Manage, catalog, and protect enterprise data assets.
 
@@ -144,6 +253,8 @@ The project implements seven governance layers to establish control over enterpr
 **Example:** Catalog a customer database table, identify its owner, and track how the data moves through the application.
 
 ### 4. Model Governance — MLflow
+<img width="1400" height="933" alt="image" src="https://github.com/user-attachments/assets/b2b204e4-a341-4133-a5ac-3e238a37c653" />
+
 
 **Purpose:** Track, version, and manage AI/ML models.
 
@@ -155,6 +266,7 @@ The project implements seven governance layers to establish control over enterpr
 **Example:** Maintain different versions of a model and identify which version is approved for use.
 
 ### 5. Operations Governance — Langfuse
+<img width="3428" height="1972" alt="image" src="https://github.com/user-attachments/assets/9a8ef38a-e928-4789-9e1b-8a231eb074ea" />
 
 **Purpose:** Observe, monitor, and improve AI systems.
 
@@ -166,6 +278,7 @@ The project implements seven governance layers to establish control over enterpr
 **Example:** Investigate a failed Billing Agent request by reviewing its execution trace.
 
 ### 6. Agent Runtime Governance — LangGraph and Guardrails AI
+<img width="1279" height="720" alt="image" src="https://github.com/user-attachments/assets/67b0d92a-1745-4052-9341-b6233d750769" />
 
 **Purpose:** Control agent workflows, tool calls, and runtime safety.
 
@@ -177,6 +290,7 @@ The project implements seven governance layers to establish control over enterpr
 **Example:** Validate an agent's request and authorization before executing a sensitive database operation.
 
 ### 7. Compliance Governance — Audit Logging and Streamlit
+<img width="1510" height="805" alt="image" src="https://github.com/user-attachments/assets/75c4f1d5-5a2f-44ff-b06e-4fcc4a58899f" />
 
 **Purpose:** Maintain accountability and support compliance reviews.
 
